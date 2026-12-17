@@ -1366,3 +1366,27 @@
 2026-12-16 17:49:18 | INFO     | monitor_convocatorias | [viu] 4 posibles vacantes encontradas (scraper genérico heurístico).
 2026-12-16 17:49:18 | INFO     | monitor_convocatorias | [viu] Resumen: 4 encontradas, 0 nuevas, 0 errores.
 2026-12-16 17:49:20 | INFO     | monitor_convocatorias | === Fin de la ejecución. Total: 90 encontradas, 1 nuevas, 0 errores. ===
+2026-12-17 23:20:55 | INFO     | monitor_convocatorias | === Inicio de ejecución del monitor de convocatorias ===
+2026-12-17 23:20:55 | INFO     | monitor_convocatorias | --- Procesando Universidad de Valladolid (UVa) ---
+2026-12-17 23:21:02 | INFO     | monitor_convocatorias | [UVa] 30 anuncios revisados en 3 páginas del tablón.
+2026-12-17 23:21:49 | INFO     | monitor_convocatorias | [uva] Resumen: 30 encontradas, 0 nuevas, 0 errores.
+2026-12-17 23:21:51 | INFO     | monitor_convocatorias | --- Procesando UNED ---
+2026-12-17 23:21:56 | INFO     | monitor_convocatorias | [UNED] 74 convocatorias encontradas.
+2026-12-17 23:21:56 | INFO     | monitor_convocatorias | [uned] Resumen: 74 encontradas, 0 nuevas, 0 errores.
+2026-12-17 23:21:58 | INFO     | monitor_convocatorias | --- Procesando UNIR ---
+2026-12-17 23:21:59 | WARNING  | monitor_convocatorias | [unir] Intento 1/2 fallido: 403 Client Error: Forbidden for url: https://www.unir.net/trabaja-en-unir/
+2026-12-17 23:22:04 | WARNING  | monitor_convocatorias | [unir] Intento 2/2 fallido: 403 Client Error: Forbidden for url: https://www.unir.net/trabaja-en-unir/
+2026-12-17 23:22:04 | ERROR    | monitor_convocatorias | [unir] No se pudo obtener información tras 2 intentos: 403 Client Error: Forbidden for url: https://www.unir.net/trabaja-en-unir/
+2026-12-17 23:22:04 | INFO     | monitor_convocatorias | [unir] Resumen: 0 encontradas, 0 nuevas, 0 errores.
+2026-12-17 23:22:06 | INFO     | monitor_convocatorias | --- Procesando UOC ---
+2026-12-17 23:22:06 | WARNING  | monitor_convocatorias | [uoc] Intento 1/2 fallido: 404 Client Error: Not Found for url: https://www.uoc.edu/es/la-uoc/treballa-uoc
+2026-12-17 23:22:11 | WARNING  | monitor_convocatorias | [uoc] Intento 2/2 fallido: 404 Client Error: Not Found for url: https://www.uoc.edu/es/la-uoc/treballa-uoc
+2026-12-17 23:22:11 | ERROR    | monitor_convocatorias | [uoc] No se pudo obtener información tras 2 intentos: 404 Client Error: Not Found for url: https://www.uoc.edu/es/la-uoc/treballa-uoc
+2026-12-17 23:22:11 | INFO     | monitor_convocatorias | [uoc] Resumen: 0 encontradas, 0 nuevas, 0 errores.
+2026-12-17 23:22:13 | INFO     | monitor_convocatorias | --- Procesando Universidad Isabel I ---
+2026-12-17 23:22:15 | INFO     | monitor_convocatorias | [isabel1] 2 posibles vacantes encontradas (scraper genérico heurístico).
+2026-12-17 23:22:15 | INFO     | monitor_convocatorias | [isabel1] Resumen: 2 encontradas, 0 nuevas, 0 errores.
+2026-12-17 23:22:17 | INFO     | monitor_convocatorias | --- Procesando Universidad Internacional de Valencia (VIU) ---
+2026-12-17 23:22:17 | INFO     | monitor_convocatorias | [viu] 4 posibles vacantes encontradas (scraper genérico heurístico).
+2026-12-17 23:22:17 | INFO     | monitor_convocatorias | [viu] Resumen: 4 encontradas, 0 nuevas, 0 errores.
+2026-12-17 23:22:19 | INFO     | monitor_convocatorias | === Fin de la ejecución. Total: 110 encontradas, 0 nuevas, 0 errores. ===
