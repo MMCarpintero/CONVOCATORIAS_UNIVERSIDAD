@@ -64,6 +64,8 @@ class ScraperUNED(ScraperUniversidad):
                     fecha_limite=fecha_limite,
                     enlace=enlace or self.url,
                     cerrada=False,
+                    # El PDF/BOE de la convocatoria lista las plazas con su área.
+                    documentos=[enlace] if enlace else [],
                 )
             )
 
@@ -101,7 +103,7 @@ def _primer_enlace_y_fecha(encabezado):
     return enlace, fecha_publicacion
 
 
-def _extraer_fecha_limite(bloque_texto: str) -> Optional[str]:
+def _extraer_fecha_limite(bloque_texto: str):
     coincidencia = _PATRON_PLAZO.search(bloque_texto)
     if not coincidencia:
         return None

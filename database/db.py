@@ -57,6 +57,14 @@ class BaseDatos:
                 )
                 """
             )
+            conexion.execute(
+                """
+                CREATE TABLE IF NOT EXISTS convocatorias_revisadas (
+                    id TEXT PRIMARY KEY,
+                    fecha_revision TEXT NOT NULL
+                )
+                """
+            )
 
     def ya_notificada(self, convocatoria_id: str) -> bool:
         """Comprueba si una convocatoria ya fue notificada anteriormente."""
@@ -77,4 +85,22 @@ class BaseDatos:
                 VALUES (?, ?, ?, ?)
                 """,
                 (convocatoria_id, universidad_id, titulo, datetime.utcnow().isoformat()),
+            )
+
+    def ya_revisada(self, convocatoria_id: str) -> bool:
+        """True si el anuncio ya se analizó por completo y no encajaba."""
+        with self._conexion() as conexion:
+            cursor = conexion.execute(
+                "SELECT 1 FROM convocatorias_revisadas WHERE id = ? LIMIT 1",
+                (convocatoria_id,),
+            )
+            return cursor.fetchone() is not None
+
+    def marcar_revisada(self, convocatoria_id: str) -> None:
+        """Registra un anuncio analizado sin coincidencia, para no descargar
+        de nuevo sus documentos en cada ejecución."""
+        with self._conexion() as conexion:
+            conexion.execute(
+                "INSERT OR IGNORE INTO convocatorias_revisadas (id, fecha_revision) VALUES (?, ?)",
+                (convocatoria_id, datetime.utcnow().isoformat()),
             )

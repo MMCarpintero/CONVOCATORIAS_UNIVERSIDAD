@@ -24,11 +24,13 @@ import argparse
 import importlib
 import logging
 import os
+import re
 import sys
 import time
 import unicodedata
+from datetime import date
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
 
 import yaml
 
@@ -45,6 +47,7 @@ from utils.email_sender import (  # noqa: E402
     enviar_correo,
 )
 from utils.logger import configurar_logger  # noqa: E402
+from utils.pdf_utils import descargar_texto_pdf  # noqa: E402
 
 RUTA_BASE = Path(__file__).resolve().parent
 
@@ -55,19 +58,68 @@ def cargar_yaml(ruta: Path) -> Dict[str, Any]:
 
 
 def normalizar_texto(texto: Optional[str]) -> str:
-    """Pasa a minúsculas y elimina acentos, para comparar sin distinguir
-    mayúsculas/minúsculas ni tildes."""
+    """Minúsculas, sin tildes y con los espacios colapsados."""
     if not texto:
         return ""
-    texto_sin_acentos = "".join(
+    sin_tildes = "".join(
         c for c in unicodedata.normalize("NFD", texto) if unicodedata.category(c) != "Mn"
     )
-    return texto_sin_acentos.lower()
+    return re.sub(r"\s+", " ", sin_tildes.lower()).strip()
 
 
-def coincide_con_palabras_clave(convocatoria: Convocatoria, palabras_clave: List[str]) -> bool:
-    texto_completo = normalizar_texto(convocatoria.titulo) + " " + normalizar_texto(convocatoria.area)
-    return any(normalizar_texto(palabra) in texto_completo for palabra in palabras_clave)
+Regla = Union[str, Sequence[str]]
+
+
+def _posicion(termino: str, texto_norm: str) -> int:
+    """Posición del término al inicio de una palabra (o -1)."""
+    coincidencia = re.search(r"(?<!\w)" + re.escape(normalizar_texto(termino)), texto_norm)
+    return coincidencia.start() if coincidencia else -1
+
+
+def buscar_coincidencia(texto_norm: str, reglas: Sequence[Regla]) -> Optional[str]:
+    """Devuelve la primera regla que se cumple, con un fragmento del texto.
+
+    Una regla es un texto o una lista de textos que deben aparecer todos.
+    """
+    for regla in reglas:
+        terminos = [regla] if isinstance(regla, str) else list(regla)
+        posiciones = [_posicion(t, texto_norm) for t in terminos]
+        if all(p >= 0 for p in posiciones):
+            inicio = max(0, posiciones[0] - 70)
+            fragmento = texto_norm[inicio : posiciones[0] + 110]
+            return f"{' + '.join(terminos)}: «…{fragmento}…»"
+    return None
+
+
+def esta_cerrada_por_titulo(titulo: str, palabras_cerradas: Sequence[str]) -> bool:
+    titulo_norm = normalizar_texto(titulo)
+    return any(_posicion(p, titulo_norm) >= 0 for p in palabras_cerradas)
+
+
+def analizar_documentos(
+    scraper: ScraperUniversidad,
+    convocatoria: Convocatoria,
+    reglas_documento: Sequence[Regla],
+    max_documentos: int,
+    logger: logging.Logger,
+) -> Tuple[Optional[str], bool]:
+    """Lee los PDF del anuncio y busca las reglas en su texto.
+
+    Returns:
+        (coincidencia o None, análisis_completo). Si algún documento no se
+        pudo leer, el análisis es incompleto y el anuncio se reintentará.
+    """
+    completo = True
+    for url in convocatoria.documentos[:max_documentos]:
+        texto = descargar_texto_pdf(url, scraper.timeout, scraper.headers)
+        if texto is None:
+            completo = False
+            continue
+        coincidencia = buscar_coincidencia(normalizar_texto(texto), reglas_documento)
+        if coincidencia:
+            logger.info("[%s] Coincidencia en documento %s", scraper.id_universidad, url)
+            return coincidencia, True
+    return None, completo
 
 
 def instanciar_scraper(config_universidad: Dict[str, Any], comportamiento: Dict[str, Any]) -> ScraperUniversidad:
@@ -133,17 +185,18 @@ def obtener_credenciales_smtp(config: Dict[str, Any]) -> CredencialesSMTP:
 def procesar_universidad(
     config_universidad: Dict[str, Any],
     comportamiento: Dict[str, Any],
-    palabras_clave: List[str],
+    reglas: Dict[str, Any],
     base_datos: BaseDatos,
     credenciales_smtp: Optional[CredencialesSMTP],
     asunto_correo: str,
     logger: logging.Logger,
     modo_prueba: bool,
 ) -> Dict[str, int]:
-    """Procesa una única universidad de principio a fin y devuelve un
-    resumen de estadísticas para el log."""
+    """Procesa una universidad de principio a fin y devuelve estadísticas."""
     resumen = {"encontradas": 0, "nuevas": 0, "errores": 0}
     universidad_id = config_universidad["id"]
+    max_dias = comportamiento.get("max_antiguedad_dias", 45)
+    max_docs = comportamiento.get("max_documentos_por_convocatoria", 4)
 
     try:
         scraper = instanciar_scraper(config_universidad, comportamiento)
@@ -162,25 +215,41 @@ def procesar_universidad(
 
     for convocatoria in convocatorias:
         try:
-            if not coincide_con_palabras_clave(convocatoria, palabras_clave):
+            fecha_pub = convocatoria.fecha_publicacion
+            if fecha_pub and (date.today() - fecha_pub).days > max_dias:
                 continue
-
-            if convocatoria.cerrada or convocatoria_cerrada(convocatoria.fecha_limite):
-                logger.debug(
-                    "[%s] Convocatoria descartada por estar cerrada: %s",
-                    universidad_id,
-                    convocatoria.titulo,
-                )
+            if esta_cerrada_por_titulo(convocatoria.titulo, reglas["cerradas"]):
                 continue
 
             convocatoria_id = BaseDatos.generar_id(
                 universidad_id, convocatoria.enlace, convocatoria.titulo
             )
-            if base_datos.ya_notificada(convocatoria_id):
+            if base_datos.ya_notificada(convocatoria_id) or base_datos.ya_revisada(convocatoria_id):
+                continue
+
+            # 1.º título y área; 2.º, si no hay coincidencia, el texto de los PDF.
+            texto_titulo = normalizar_texto(f"{convocatoria.titulo} {convocatoria.area or ''}")
+            coincidencia = buscar_coincidencia(texto_titulo, reglas["titulo"])
+            analisis_completo = True
+            if coincidencia is None and convocatoria.documentos:
+                coincidencia, analisis_completo = analizar_documentos(
+                    scraper, convocatoria, reglas["documento"], max_docs, logger
+                )
+
+            if coincidencia is None:
+                if analisis_completo and not modo_prueba:
+                    base_datos.marcar_revisada(convocatoria_id)
+                continue
+            convocatoria.coincidencia = coincidencia
+
+            if convocatoria.cerrada or convocatoria_cerrada(convocatoria.fecha_limite):
+                if not modo_prueba:
+                    base_datos.marcar_revisada(convocatoria_id)
                 continue
 
             resumen["nuevas"] += 1
             logger.info("[%s] Nueva convocatoria detectada: %s", universidad_id, convocatoria.titulo)
+            logger.info("[%s] Motivo: %s", universidad_id, coincidencia)
 
             if modo_prueba:
                 logger.info("[%s] MODO PRUEBA: no se envía correo ni se marca como notificada.", universidad_id)
@@ -191,15 +260,14 @@ def procesar_universidad(
                 titulo=convocatoria.titulo,
                 area=convocatoria.area,
                 fecha_publicacion=(
-                    convocatoria.fecha_publicacion.strftime("%d/%m/%Y")
-                    if convocatoria.fecha_publicacion
-                    else None
+                    fecha_pub.strftime("%d/%m/%Y") if fecha_pub else None
                 ),
                 fecha_limite=(
                     convocatoria.fecha_limite.strftime("%d/%m/%Y") if convocatoria.fecha_limite else None
                 ),
                 dias_restantes=dias_restantes(convocatoria.fecha_limite),
                 enlace=convocatoria.enlace,
+                coincidencia=coincidencia,
             )
 
             assert credenciales_smtp is not None  # ya se validó antes de llamar a esta función
@@ -232,7 +300,11 @@ def main() -> int:
 
     config = cargar_yaml(RUTA_BASE / "config" / "config.yaml")
     keywords_config = cargar_yaml(RUTA_BASE / config["rutas"]["palabras_clave"])
-    palabras_clave = keywords_config["palabras_clave"]
+    reglas = {
+        "titulo": keywords_config["palabras_clave"],
+        "documento": keywords_config.get("palabras_clave_documento", keywords_config["palabras_clave"]),
+        "cerradas": keywords_config.get("palabras_cerradas", []),
+    }
 
     logger = configurar_logger(str(RUTA_BASE / config["rutas"]["log"]))
     logger.info("=== Inicio de ejecución del monitor de convocatorias ===")
@@ -265,7 +337,7 @@ def main() -> int:
         resumen = procesar_universidad(
             config_universidad=config_universidad,
             comportamiento=config["comportamiento"],
-            palabras_clave=palabras_clave,
+            reglas=reglas,
             base_datos=base_datos,
             credenciales_smtp=credenciales_smtp,
             asunto_correo=config["correo"]["asunto"],

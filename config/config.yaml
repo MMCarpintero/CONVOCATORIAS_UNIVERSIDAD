@@ -86,6 +86,10 @@ comportamiento:
   reintentos_por_universidad: 2
   espera_entre_reintentos_segundos: 5
   espera_entre_universidades_segundos: 2
+  # Se ignoran anuncios publicados hace más de estos días.
+  max_antiguedad_dias: 45
+  # Máximo de PDF que se leen por anuncio.
+  max_documentos_por_convocatoria: 4
   user_agent: "Mozilla/5.0 (compatible; MonitorConvocatorias/1.0; +https://github.com/)"
 
 # -----------------------------------------------------------------------------

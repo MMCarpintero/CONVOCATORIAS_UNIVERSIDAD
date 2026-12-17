@@ -155,6 +155,21 @@ archivo `.py` ni volver a desplegar nada: el cambio se aplica en la
 siguiente ejecución programada (o al hacer `git push`, el propio
 workflow lo recogerá).
 
+## 5 bis. Lectura de los PDF adjuntos (importante)
+
+Los tablones suelen publicar centro, departamento y área solo dentro del PDF,
+no en el título. Por eso el sistema:
+
+1. Busca primero en título y área (`palabras_clave`).
+2. Si no hay coincidencia, lee los PDF del anuncio y busca `palabras_clave_documento`.
+3. Ignora los anuncios cuyo título contenga alguna de `palabras_cerradas`
+   (resoluciones, candidatos propuestos...).
+4. Guarda los anuncios ya analizados para no volver a descargarlos.
+
+En el correo aparece el «Motivo del aviso» con el fragmento donde se encontró.
+Una entrada puede ser una lista (`["Matemáticas", "FAC EDUCACION"]`): deben
+aparecer todos los términos.
+
 ## 6. Cómo añadir o ajustar una universidad
 
 ### Añadir una universidad nueva

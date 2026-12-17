@@ -8,6 +8,7 @@ aplicación".
 
 from __future__ import annotations
 
+import html
 import logging
 import smtplib
 from dataclasses import dataclass
@@ -42,6 +43,7 @@ def construir_cuerpo_html(
     fecha_limite: Optional[str],
     dias_restantes: Optional[int],
     enlace: str,
+    coincidencia: Optional[str] = None,
 ) -> str:
     """Construye el cuerpo HTML del correo de aviso de una convocatoria.
 
@@ -52,6 +54,14 @@ def construir_cuerpo_html(
     fecha_pub_txt = fecha_publicacion or "No disponible"
     fecha_lim_txt = fecha_limite or "No disponible"
     dias_txt = f"{dias_restantes} días" if dias_restantes is not None else "No disponible"
+    titulo = html.escape(titulo)
+    area_txt = html.escape(area_txt)
+    fila_motivo = ""
+    if coincidencia:
+        fila_motivo = (
+            '<tr><td style="font-weight:bold;">Motivo del aviso:</td>'
+            f"<td>{html.escape(coincidencia)}</td></tr>"
+        )
 
     return f"""
     <html>
@@ -64,6 +74,7 @@ def construir_cuerpo_html(
           <tr><td style="font-weight:bold;">Fecha de publicación:</td><td>{fecha_pub_txt}</td></tr>
           <tr><td style="font-weight:bold;">Fecha límite de solicitud:</td><td>{fecha_lim_txt}</td></tr>
           <tr><td style="font-weight:bold;">Días restantes:</td><td>{dias_txt}</td></tr>
+          {fila_motivo}
           <tr><td style="font-weight:bold;">Enlace:</td><td><a href="{enlace}">{enlace}</a></td></tr>
         </table>
       </body>

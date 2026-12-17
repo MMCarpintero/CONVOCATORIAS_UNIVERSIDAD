@@ -1,17 +1,11 @@
-"""Clase base común para todos los scrapers de universidades.
-
-Cada universidad se implementa en su propio archivo dentro de este
-paquete, heredando de `ScraperUniversidad` e implementando el método
-`obtener_convocatorias`. Así se puede añadir o quitar una universidad
-sin tocar el resto del sistema.
-"""
+"""Clase base común para todos los scrapers de universidades."""
 
 from __future__ import annotations
 
 import logging
 import time
 from abc import ABC, abstractmethod
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date
 from typing import List, Optional
 
@@ -32,14 +26,16 @@ class Convocatoria:
     fecha_limite: Optional[date]
     enlace: str
     cerrada: bool = False
+    #: Enlaces a los PDF adjuntos, donde suelen figurar centro, departamento y área.
+    documentos: List[str] = field(default_factory=list)
+    #: Motivo por el que se avisa (palabra clave y fragmento de texto).
+    coincidencia: Optional[str] = None
 
 
 class ScraperUniversidad(ABC):
     """Interfaz común que debe implementar cada scraper de universidad."""
 
-    #: Identificador corto de la universidad (debe coincidir con config.yaml)
     id_universidad: str = "base"
-    #: Nombre legible de la universidad
     nombre_universidad: str = "Universidad"
 
     def __init__(self, url: str, timeout: int, user_agent: str) -> None:
@@ -48,13 +44,7 @@ class ScraperUniversidad(ABC):
         self.headers = {"User-Agent": user_agent}
 
     def descargar_html(self, url: Optional[str] = None) -> str:
-        """Descarga el HTML de la URL configurada (o de la indicada).
-
-        Lanza `requests.RequestException` si la petición falla; la
-        gestión de reintentos y errores se hace en el nivel superior
-        (main.py), tal y como se pidió en los requisitos ("si una
-        universidad falla, registrar el error y continuar con el resto").
-        """
+        """Descarga el HTML de la URL configurada (o de la indicada)."""
         respuesta = requests.get(url or self.url, headers=self.headers, timeout=self.timeout)
         respuesta.raise_for_status()
         respuesta.encoding = respuesta.apparent_encoding or respuesta.encoding
@@ -62,12 +52,7 @@ class ScraperUniversidad(ABC):
 
     @abstractmethod
     def obtener_convocatorias(self) -> List[Convocatoria]:
-        """Descarga y parsea la página de la universidad.
-
-        Returns:
-            Lista de objetos `Convocatoria` encontrados en la página.
-            Debe devolver una lista vacía (no None) si no hay resultados.
-        """
+        """Devuelve las convocatorias de la página (lista vacía si no hay)."""
         raise NotImplementedError
 
     def pausa_cortesia(self, segundos: float) -> None:

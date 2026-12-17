@@ -1,25 +1,45 @@
 # =============================================================================
 # PALABRAS CLAVE
 # =============================================================================
-# El sistema solo enviará un aviso si el TÍTULO o el ÁREA de la convocatoria
-# contiene alguna de estas palabras o frases (sin distinguir mayúsculas,
-# minúsculas ni acentos).
+# Se comparan sin distinguir mayúsculas ni tildes, y desde el inicio de una
+# palabra ("Matemática" también detecta "Matemáticas"; "STEM" no detecta
+# "sistema").
+#
+# Una entrada puede ser un texto, o una lista de textos que deben aparecer
+# TODOS a la vez:   - ["Expresión Musical", "Filosofía y Letras"]
 # =============================================================================
 
+# Se buscan en el título y el área del anuncio (lista corta y específica).
 palabras_clave:
-  - "Matemáticas"
   - "Didáctica de la Matemática"
   - "Didáctica de las Matemáticas"
   - "Educación Matemática"
   - "Mathematics Education"
+  - "Matemáticas"
   - "Maestro"
   - "Educación Primaria"
   - "Facultad de Educación"
   - "STEM"
   - "Innovación Educativa"
-  - "Didáctica de la Expresión Musical"
-  - "Expresión Musical, Plástica y Corporal"
-  - "DID.EXPRESIÓN MUSICAL"
-  - "Departamento de Didáctica de las Ciencias Experimentales, Sociales y de la Matemática"
-  - "DEPARTAMENTO: DID.EXPRESIÓN MUSICAL, PLAST.Y CORPORAL"
-  - "Departamento de Didáctica de la Expresión Musical, Plástica y Corporal"
+  - ["Expresión Musical", "Filosofía y Letras"]
+
+# Se buscan además DENTRO de los PDF adjuntos (centro, departamento, área, perfil).
+# Aquí no se incluyen términos genéricos para no recibir avisos de todo.
+palabras_clave_documento:
+  - "Didáctica de la Matemática"
+  - "Didáctica de las Matemáticas"
+  - "Educación Matemática"
+  - "Mathematics Education"
+  - ["Matemáticas", "FAC EDUCACION"]
+  - ["Matemáticas", "Facultad de Educación"]
+  - ["Expresión Musical", "Filosofía y Letras"]
+
+# Si el TÍTULO contiene alguna de estas expresiones, el anuncio ya no es una
+# plaza abierta (resolución, candidato propuesto...) y no se avisa.
+palabras_cerradas:
+  - "Propuesta de provisión"
+  - "Publicación del candidato"
+  - "Resoluciones parciales"
+  - "Resolución parcial"
+  - "Aspirante seleccionado"
+  - "Nombramiento"
