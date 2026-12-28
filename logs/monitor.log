@@ -1390,3 +1390,29 @@
 2026-12-17 23:22:17 | INFO     | monitor_convocatorias | [viu] 4 posibles vacantes encontradas (scraper genérico heurístico).
 2026-12-17 23:22:17 | INFO     | monitor_convocatorias | [viu] Resumen: 4 encontradas, 0 nuevas, 0 errores.
 2026-12-17 23:22:19 | INFO     | monitor_convocatorias | === Fin de la ejecución. Total: 110 encontradas, 0 nuevas, 0 errores. ===
+2026-12-28 17:31:24 | INFO     | monitor_convocatorias | === Inicio de ejecución del monitor de convocatorias ===
+2026-12-28 17:31:24 | INFO     | monitor_convocatorias | --- Procesando Universidad de Valladolid (UVa) ---
+2026-12-28 17:31:32 | INFO     | monitor_convocatorias | [UVa] 30 anuncios revisados en 3 páginas del tablón.
+2026-12-28 17:31:50 | WARNING  | monitor_convocatorias | PDF sin texto extraíble (¿escaneado?): https://portal.sede.uva.es/documento-tablon/f3fe5442-3351-4d36-8da1-d88a3b51c90f
+2026-12-28 17:31:51 | WARNING  | monitor_convocatorias | PDF sin texto extraíble (¿escaneado?): https://portal.sede.uva.es/documento-tablon/9908ebb1-e65c-4b43-9f96-2f5853a1645b
+2026-12-28 17:31:52 | INFO     | monitor_convocatorias | [uva] Resumen: 30 encontradas, 0 nuevas, 0 errores.
+2026-12-28 17:31:54 | INFO     | monitor_convocatorias | --- Procesando UNED ---
+2026-12-28 17:31:59 | INFO     | monitor_convocatorias | [UNED] 74 convocatorias encontradas.
+2026-12-28 17:31:59 | INFO     | monitor_convocatorias | [uned] Resumen: 74 encontradas, 0 nuevas, 0 errores.
+2026-12-28 17:32:01 | INFO     | monitor_convocatorias | --- Procesando UNIR ---
+2026-12-28 17:32:01 | WARNING  | monitor_convocatorias | [unir] Intento 1/2 fallido: 403 Client Error: Forbidden for url: https://www.unir.net/trabaja-en-unir/
+2026-12-28 17:32:06 | WARNING  | monitor_convocatorias | [unir] Intento 2/2 fallido: 403 Client Error: Forbidden for url: https://www.unir.net/trabaja-en-unir/
+2026-12-28 17:32:06 | ERROR    | monitor_convocatorias | [unir] No se pudo obtener información tras 2 intentos: 403 Client Error: Forbidden for url: https://www.unir.net/trabaja-en-unir/
+2026-12-28 17:32:06 | INFO     | monitor_convocatorias | [unir] Resumen: 0 encontradas, 0 nuevas, 0 errores.
+2026-12-28 17:32:08 | INFO     | monitor_convocatorias | --- Procesando UOC ---
+2026-12-28 17:32:08 | WARNING  | monitor_convocatorias | [uoc] Intento 1/2 fallido: 404 Client Error: Not Found for url: https://www.uoc.edu/es/la-uoc/treballa-uoc
+2026-12-28 17:32:13 | WARNING  | monitor_convocatorias | [uoc] Intento 2/2 fallido: 404 Client Error: Not Found for url: https://www.uoc.edu/es/la-uoc/treballa-uoc
+2026-12-28 17:32:13 | ERROR    | monitor_convocatorias | [uoc] No se pudo obtener información tras 2 intentos: 404 Client Error: Not Found for url: https://www.uoc.edu/es/la-uoc/treballa-uoc
+2026-12-28 17:32:13 | INFO     | monitor_convocatorias | [uoc] Resumen: 0 encontradas, 0 nuevas, 0 errores.
+2026-12-28 17:32:15 | INFO     | monitor_convocatorias | --- Procesando Universidad Isabel I ---
+2026-12-28 17:32:16 | INFO     | monitor_convocatorias | [isabel1] 2 posibles vacantes encontradas (scraper genérico heurístico).
+2026-12-28 17:32:16 | INFO     | monitor_convocatorias | [isabel1] Resumen: 2 encontradas, 0 nuevas, 0 errores.
+2026-12-28 17:32:18 | INFO     | monitor_convocatorias | --- Procesando Universidad Internacional de Valencia (VIU) ---
+2026-12-28 17:32:18 | INFO     | monitor_convocatorias | [viu] 4 posibles vacantes encontradas (scraper genérico heurístico).
+2026-12-28 17:32:18 | INFO     | monitor_convocatorias | [viu] Resumen: 4 encontradas, 0 nuevas, 0 errores.
+2026-12-28 17:32:20 | INFO     | monitor_convocatorias | === Fin de la ejecución. Total: 110 encontradas, 0 nuevas, 0 errores. ===
